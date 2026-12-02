@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#4a2457">
+<title>Closet Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Closet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a personal, slightly witchy closet — warm, playful, but a tool you use daily.
+   IDEA: the wardrobe itself — garments cut out like paper dolls, laid on a dark velvet rail.
+   PICTURE: the closet grid of cut-out clothes is the hero; outfits render as flat-lay collages.
+   COLOUR and TYPE: one base color the person picks tints the whole app via color-mix(); Figtree throughout.
+   LAYOUT: top rail nav, tool bar, grid; modals for editing; stacks to one column under 600px. */
+:root{color-scheme:light dark;--base:#4a2457;
+--bg:light-dark(color-mix(in oklab,var(--base) 7%,#fff),color-mix(in oklab,var(--base) 16%,#101010));
+--paper:light-dark(#fff,color-mix(in oklab,var(--base) 24%,#181818));
+--ink:light-dark(color-mix(in oklab,var(--base) 40%,#121212),#f3eff4);
+--mute:light-dark(color-mix(in oklab,var(--base) 35%,#6e6e6e),#bab4bd);
+--line:light-dark(color-mix(in oklab,var(--base) 16%,#fff),color-mix(in oklab,var(--base) 30%,#2c2c2c));
+--pri:light-dark(var(--base),color-mix(in oklab,var(--base) 45%,#fff));--priInk:light-dark(#fff,#111);
+--acc:color-mix(in oklab,var(--base) 22%,#fff);--accInk:color-mix(in oklab,var(--base) 60%,#000);
+--rose:light-dark(#b8325a,#ff7fa3);--sage:light-dark(#3f7a5a,#8fd3ae);
+--hdr:var(--base);--hdrInk:#fff;--hdrMute:color-mix(in oklab,var(--hdrInk) 72%,var(--base));
+--chk1:light-dark(color-mix(in oklab,var(--base) 5%,#fff),color-mix(in oklab,var(--base) 22%,#1c1c1c));
+--chk2:light-dark(color-mix(in oklab,var(--base) 11%,#fff),color-mix(in oklab,var(--base) 18%,#161616));
+--fontH:Figtree,system-ui,sans-serif;--hW:700;--r:18px;--hS:1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--fontH);font-weight:var(--hW);line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:calc(clamp(28px,4vw,40px)*var(--hS))}h2{font-size:calc(26px*var(--hS))}h3{font-size:calc(18px*var(--hS))}
+button,a,select,label,summary,input[type=checkbox],input[type=range],input[type=date],.card{cursor:pointer}.ed canvas{cursor:crosshair}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:9px 16px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--pri);color:var(--priInk);border-color:var(--pri);font-weight:600}
+.gold{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
+.ghost{background:transparent}
+.danger{color:var(--rose);border-color:var(--rose);background:transparent}
+input,select,textarea{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+header{position:relative;overflow:hidden;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 0 max(4vw,16px,env(safe-area-inset-left))}
+header{background:var(--hdr);color:var(--hdrInk)}
+.top,nav{position:relative;z-index:1}.hbtn{background:color-mix(in oklab,var(--hdr) 82%,transparent);color:var(--hdrInk);border-color:var(--hdrMute)}
+.top{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.top p{margin:4px 0 0;color:var(--hdrMute);font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:16px;scrollbar-width:none}
+nav a{flex:none;color:var(--hdrMute);text-decoration:none;padding:12px 16px;border-radius:14px 14px 0 0;font-weight:500}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{padding:20px max(4vw,16px) 60px;max-width:1300px;margin:0 auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar>input,.bar>select{width:auto;flex:1 1 160px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px;text-align:left;display:flex;flex-direction:column;gap:6px;position:relative;min-height:0}
+button.card{padding:10px}
+.ph{aspect-ratio:1;border-radius:12px;display:grid;place-items:center;overflow:hidden;background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/18px 18px}
+.ph img{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 6px 8px rgb(0 0 0/.22));transition:transform .25s}
+.card:hover .ph img{transform:translateY(-3px) rotate(-1deg)}
+.nm{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:13px;color:var(--mute)}
+.badge{position:absolute;top:14px;left:14px;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--rose);color:#fff}
+.sel{outline:3px solid var(--acc);outline-offset:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:5px 12px;font-size:14px;border-radius:99px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:var(--accInk);font-weight:600}
+.tag{font-size:13px;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mute)}
+.empty{background:var(--paper);border:2px dashed var(--line);border-radius:20px;padding:36px;text-align:center;color:var(--mute)}
+.empty h2{color:var(--ink);margin-bottom:8px}
+.note{padding:10px 14px;border-radius:12px;background:var(--paper);border:1px solid var(--line);font-size:15px;margin-bottom:14px}
+.note.warn{border-color:var(--acc)}
+/* collage */
+.lay{aspect-ratio:4/5;border-radius:14px;background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/18px 18px;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2%;padding:6%;overflow:hidden}
+.lay img{object-fit:contain;filter:drop-shadow(0 5px 7px rgb(0 0 0/.25))}
+.lay .L{width:58%;height:44%}.lay .M{width:40%;height:30%}.lay .S{width:28%;height:20%}
+.lay.n1 .L,.lay.n1 .M,.lay.n1 .S{width:86%;height:86%}
+/* modal */
+dialog{border:0;border-radius:22px;padding:0;background:var(--bg);color:var(--ink);width:min(820px,96vw);max-height:92vh}
+dialog::backdrop{background:rgb(20 8 24/.6)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2}
+.mb{padding:16px 20px 20px}
+.mf{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line);position:sticky;bottom:0;background:var(--bg)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.ed{position:relative;border-radius:16px;overflow:hidden;background:repeating-conic-gradient(var(--chk1) 0 25%,var(--chk2) 0 50%) 0 0/20px 20px;touch-action:none}
+.ed canvas{display:block;width:100%;height:auto;max-height:56vh;object-fit:contain}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:8px 0}.prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .2s}
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.dow{font-size:13px;color:var(--mute);text-align:center}
+.day{min-height:96px;border-radius:12px;background:var(--paper);border:1px solid var(--line);padding:6px;text-align:left;display:flex;flex-direction:column;gap:4px;border-radius:12px}
+.day.out{opacity:.4}.day.today{border:2px solid var(--acc)}
+.day b{font-size:13px}.day .th{display:flex;flex-wrap:wrap;gap:2px}.day .th img{width:28px;height:28px;object-fit:contain}
+.day.plan{background:light-dark(#fbf4e6,#33263a)}
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font-family:var(--fontH);font-size:34px;line-height:1.1}
+.row{display:grid;grid-template-columns:8em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.row .b{height:14px;border-radius:9px;background:var(--line);overflow:hidden}.row .b i{display:block;height:100%;background:var(--pri)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.sec{margin:28px 0 12px}
+.list{display:flex;flex-direction:column;gap:10px}
+.li{display:flex;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:10px}
+.li .ph{width:72px;flex:none}
+.li .grow{flex:1}
+.check{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--pri)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99}
+.toast.on{opacity:1}
+.bases{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bases button{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line)}.bases button.on{box-shadow:0 0 0 3px var(--ink)}
+.pv{border-radius:16px;overflow:hidden;border:1px solid var(--line);margin-top:16px}.pv .h{background:var(--hdr);color:var(--hdrInk);padding:14px 16px;font-weight:700}.pv .b{background:var(--bg);padding:14px 16px;display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.top>div:last-child{gap:6px!important}.top button{padding:8px 13px;font-size:15px}.bar>select{flex:1 1 40%}.two{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.day{min-height:64px;padding:3px}.day .th img{width:18px;height:18px}.row{grid-template-columns:6em minmax(0,1fr) 2.5em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><h1>Closet Planner</h1><p id="tagline">Your clothes, cut out and ready to style.</p></div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="gold" id="addBtn">+ Add clothes</button><button id="logBtn" class="hbtn">Log today</button><button id="styleBtn" class="hbtn">Settings</button></div></div>
+ <nav id="nav"><a href="#closet">Closet</a><a href="#outfits">Outfits</a><a href="#calendar">Calendar</a><a href="#insights">Wear stats</a><a href="#repairs">Repairs</a><a href="#trips">Trips</a></nav>
+</header>
+<main id="main"><p class="sub">Opening your closet…</p></main>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<dialog id="dlg"></dialog>
+<dialog id="dlg2"></dialog>
+<div class="toast" id="toast"></div>
+<script>
+{
+const CATS=['Tops','Bottoms','Dresses','Outerwear','Knitwear','Shoes','Bags','Accessories','Jewelry','Activewear','Lounge & sleep','Other'];
+const SIZE={Tops:'L',Bottoms:'L',Dresses:'L',Outerwear:'L',Knitwear:'L',Activewear:'L','Lounge & sleep':'L',Shoes:'M',Bags:'M',Accessories:'S',Jewelry:'S',Other:'M'};
+const ORDER=['Outerwear','Knitwear','Tops','Dresses','Bottoms','Activewear','Lounge & sleep','Shoes','Bags','Accessories','Jewelry','Other'];
+const PRESET={
+ themes:['Work','Casual','Weekend','Date night','Travel','Formal','Outdoors','Lounge','Party','Whimsigoth','Cottagecore','Dark academia','Maximalist','Vintage'],
+ moods:['Cozy','Bold','Soft','Moody','Playful','Polished','Romantic','Witchy','Relaxed','Confident','Comfy'],
+ seasons:['Spring','Summer','Fall','Winter']};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const TODAY=()=>ymd(new Date());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fmt=(s,o={month:'short',day:'numeric'})=>pd(s).toLocaleDateString(undefined,o);
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ---------- storage (IndexedDB, on this device) ---------- */
+const S={item:{},outfit:{},day:{},trip:{},settings:{}};
+const URLS={};let idb=null,loaded=false,loadNote='';
+function openIDB(){return new Promise((res,rej)=>{const r=indexedDB.open('closet-planner',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('docs',{keyPath:'id'});d.createObjectStore('images')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(store,mode);const out=fn(t.objectStore(store));t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+async function put(o){S[o.kind][o.id]=o;render();if(!idb)return;
+ try{await tx('docs','readwrite',st=>st.put(JSON.parse(JSON.stringify(o))))}catch(e){toast(e&&e.name==='QuotaExceededError'?'Your phone is out of space for this app.':'Could not save: '+(e&&e.message||e))}}
+async function del(o){delete S[o.kind][o.id];render();if(idb){try{await tx('docs','readwrite',st=>st.delete(o.id))}catch(e){toast('Could not delete')}}}
+async function putImage(blob){const id='img_'+uid();if(idb)await tx('images','readwrite',st=>st.put(blob,id));URLS[id]=URL.createObjectURL(blob);return id}
+async function delImage(id){if(!id||id.startsWith('data:'))return;if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}if(idb)try{await tx('images','readwrite',st=>st.delete(id))}catch(e){}}
+const items=()=>Object.values(S.item);
+const imgSrc=it=>!it||!it.img?'':it.img.startsWith('data:')?it.img:(URLS[it.img]||'');
+async function boot(){
+ try{idb=await openIDB();
+  const docs=await tx('docs','readonly',st=>st.getAll());for(const o of docs)if(o&&S[o.kind])S[o.kind][o.id]=o;
+  await new Promise((res,rej)=>{const t=idb.transaction('images','readonly');const c=t.objectStore('images').openCursor();c.onsuccess=()=>{const cur=c.result;if(cur){URLS[cur.key]=URL.createObjectURL(cur.value);cur.continue()}};t.oncomplete=res;t.onerror=()=>rej(t.error)});
+  const st=S.settings.settings;if(st&&st.base)applyStyle({base:st.base});
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+ }catch(e){loadNote='This browser won’t let the app save (private browsing?). Changes last only while it’s open.'}
+ loaded=true;render()}
+async function exportBackup(){const toData=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)});
+ const images={};for(const id of Object.keys(URLS)){const b=await tx('images','readonly',st=>st.get(id));if(b)images[id]=await toData(b)}
+ const docs=Object.values(S).flatMap(m=>Object.values(m));const blob=new Blob([JSON.stringify({app:'closet-planner',v:1,exported:new Date().toISOString(),docs,images})],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='closet-backup-'+TODAY()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);toast('Backup saved')}
+async function importBackup(file){try{const data=JSON.parse(await file.text());if(data.app!=='closet-planner')throw new Error('not a Closet Planner backup');
+  for(const [id,du] of Object.entries(data.images||{})){if(URLS[id])continue;const b=await (await fetch(du)).blob();await tx('images','readwrite',st=>st.put(b,id));URLS[id]=URL.createObjectURL(b)}
+  for(const o of data.docs||[])if(o&&o.id&&S[o.kind]){S[o.kind][o.id]=o;await tx('docs','readwrite',st=>st.put(o))}
+  const st=S.settings.settings;if(st&&st.base)applyStyle({base:st.base});render();toast(`Restored ${(data.docs||[]).length} records`)}catch(e){toast('Could not restore: '+(e.message||e))}}
+
+/* ---------- derived stats ---------- */
+function wearInfo(){const w={};for(const d of Object.values(S.day)){if(!d.worn)continue;for(const i of d.items||[]){const r=w[i]||(w[i]={n:0,last:null});r.n++;if(!r.last||d.date>r.last)r.last=d.date}}return w}
+function allTags(field){const s=new Set(PRESET[field]);for(const o of [...items(),...Object.values(S.outfit)])(o[field]||[]).forEach(t=>s.add(t));return[...s]}
+
+/* ---------- small renderers ---------- */
+function collage(ids,cls=''){const its=ids.map(i=>S.item[i]).filter(Boolean).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));
+ if(!its.length)return`<div class="lay ${cls}"><span class="sub">No pieces yet</span></div>`;
+ return`<div class="lay ${its.length===1?'n1':''} ${cls}">${its.map(it=>`<img class="${SIZE[it.cat]||'M'}" src="${esc(imgSrc(it))}" alt="${esc(it.name)}">`).join('')}</div>`}
+function chips(field,selected,name){return`<div class="chips" data-field="${name||field}">${allTags(field).map(t=>`<button type="button" class="chip ${selected.includes(t)?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<input placeholder="+ add your own" data-add style="width:150px;min-height:36px;padding:4px 10px;border-radius:99px;font-size:14px"></div>`}
+function readChips(root,name){const box=root.querySelector(`.chips[data-field="${name}"]`);return[...box.querySelectorAll('.chip.on')].map(b=>b.dataset.t)}
+function wireChips(root){root.querySelectorAll('.chips').forEach(box=>{box.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)b.classList.toggle('on')});
+ const inp=box.querySelector('[data-add]');inp.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===','){e.preventDefault();const v=inp.value.trim().replace(/,$/,'');if(!v)return;const b=document.createElement('button');b.type='button';b.className='chip on';b.dataset.t=v;b.textContent=v;box.insertBefore(b,inp);inp.value=''}})})}
+function openD(html,id='#dlg'){const d=$(id);d.innerHTML=html;if(!d.open)d.showModal();d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>d.close());return d}
+function confirmD(msg,yes){const d=openD(`<div class="mb"><h3>${esc(msg)}</h3></div><div class="mf"><button data-close>Cancel</button><button class="danger" id="cy">Yes, delete</button></div>`,'#dlg2');d.querySelector('#cy').onclick=()=>{d.close();yes()}}
+
+/* ---------- views ---------- */
+let F={q:'',cat:'',tag:'',status:'',sort:'recent'};
+const views={
+closet(){const w=wearInfo();let its=items();
+ if(!its.length)return`<div class="empty"><h2>Your closet is empty</h2><p>Snap each piece on a plain floor, bed or wall in good light. The app cuts out the background so only the clothing is left.</p><button class="gold" data-act="add">+ Add your first pieces</button></div>`;
+ const q=F.q.toLowerCase();
+ its=its.filter(i=>(!F.cat||i.cat===F.cat)&&(!F.status||(F.status==='repair'?i.status==='repair':F.status==='unworn'?!(w[i.id]&&w[i.id].last&&daysBetween(w[i.id].last,TODAY())<=60):i.status!=='retired'))&&(!F.tag||[...(i.themes||[]),...(i.moods||[]),...(i.seasons||[])].includes(F.tag))&&(!q||[i.name,i.color,i.brand,i.cat,...(i.themes||[]),...(i.moods||[])].join(' ').toLowerCase().includes(q)));
+ const s=F.sort;its.sort((a,b)=>s==='name'?a.name.localeCompare(b.name):s==='most'?(w[b.id]?.n||0)-(w[a.id]?.n||0):s==='least'?(w[a.id]?.n||0)-(w[b.id]?.n||0):(b.created||0)-(a.created||0));
+ const tags=[...new Set(items().flatMap(i=>[...(i.themes||[]),...(i.moods||[]),...(i.seasons||[])]))].sort();
+ return`<div class="bar"><input id="fq" type="search" placeholder="Search name, color, brand, mood…" value="${esc(F.q)}">
+ <select id="fcat"><option value="">All categories</option>${CATS.map(c=>`<option ${F.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+ <select id="ftag"><option value="">Any theme or mood</option>${tags.map(t=>`<option ${F.tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>
+ <select id="fst"><option value="">In rotation</option><option value="unworn" ${F.status==='unworn'?'selected':''}>Not worn in 60 days</option><option value="repair" ${F.status==='repair'?'selected':''}>Needs repair</option></select>
+ <select id="fsort"><option value="recent">Newest first</option><option value="most" ${s==='most'?'selected':''}>Most worn</option><option value="least" ${s==='least'?'selected':''}>Least worn</option><option value="name" ${s==='name'?'selected':''}>A–Z</option></select></div>
+ <p class="sub">${its.length} of ${items().length} pieces</p>
+ <div class="grid">${its.map(i=>`<button class="card" data-item="${esc(i.id)}">${i.status==='repair'?'<span class="badge">Repair</span>':''}<div class="ph"><img loading="lazy" src="${esc(imgSrc(i))}" alt=""></div><span class="nm">${esc(i.name)}</span><span class="sub">${esc(i.cat)} · worn ${w[i.id]?.n||0}×</span></button>`).join('')}</div>`},
+outfits(){const os=Object.values(S.outfit).sort((a,b)=>(b.created||0)-(a.created||0));const tag=F.otag||'';
+ const tags=[...new Set(os.flatMap(o=>[...(o.themes||[]),...(o.moods||[])]))].sort();
+ const list=os.filter(o=>!tag||[...(o.themes||[]),...(o.moods||[])].includes(tag));
+ return`<div class="bar"><button class="pri" data-act="newOutfit">+ New outfit</button>${tags.length?`<select id="otag"><option value="">All themes & moods</option>${tags.map(t=>`<option ${tag===t?'selected':''}>${esc(t)}</option>`).join('')}</select>`:''}</div>
+ ${!os.length?`<div class="empty"><h2>No outfits yet</h2><p>${items().length?'Pick pieces from your closet and save them as a look, tagged by theme and mood.':'Add some clothes first, then combine them here.'}</p></div>`:
+ `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr))">${list.map(o=>`<button class="card" data-outfit="${esc(o.id)}">${collage(o.items||[])}<span class="nm">${esc(o.name)}</span><span class="chips">${[...(o.themes||[]),...(o.moods||[])].slice(0,4).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</span></button>`).join('')}</div>`}`},
+calendar(){const m=F.month||TODAY().slice(0,7);const[y,mo]=m.split('-').map(Number);const first=new Date(y,mo-1,1);const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));
+ let cells='';for(let k=0;k<42;k++){const d=new Date(start);d.setDate(start.getDate()+k);const s=ymd(d);const rec=S.day[s];
+  cells+=`<button class="day ${d.getMonth()!==mo-1?'out':''} ${s===TODAY()?'today':''} ${rec&&!rec.worn?'plan':''}" data-day="${s}"><b>${d.getDate()}</b><span class="th">${(rec?.items||[]).slice(0,6).map(i=>S.item[i]?`<img src="${esc(imgSrc(S.item[i]))}" alt="">`:'').join('')}</span>${rec&&!rec.worn?'<span class="sub" style="font-size:12px">planned</span>':''}</button>`;if(k===34&&new Date(start.getTime()+35*864e5).getMonth()!==mo-1)break}
+ const title=first.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+ return`<div class="bar"><button data-mon="-1" aria-label="Previous month">‹</button><h2 style="min-width:9em;text-align:center">${title}</h2><button data-mon="1" aria-label="Next month">›</button><button data-mon="0">Today</button></div>
+ <p class="sub">Tap a day to log what you wore, or plan ahead. Highlighted days are plans you haven’t worn yet.</p>
+ <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('')}${cells}</div>`},
+insights(){const its=items().filter(i=>i.status!=='retired');if(!its.length)return`<div class="empty"><h2>No stats yet</h2><p>Add clothes and log a few days to see what you actually wear.</p></div>`;
+ const w=wearInfo();const t=TODAY();const days=Object.values(S.day).filter(d=>d.worn);
+ const recent=its.filter(i=>w[i.id]&&daysBetween(w[i.id].last,t)<=30).length;
+ const never=its.filter(i=>!w[i.id]);const sleeping=its.filter(i=>w[i.id]&&daysBetween(w[i.id].last,t)>60);
+ const top=its.filter(i=>w[i.id]).sort((a,b)=>w[b.id].n-w[a.id].n).slice(0,8);
+ const byCat=CATS.map(c=>{const g=its.filter(i=>i.cat===c);return{c,n:g.length,worn:g.filter(i=>w[i.id]&&daysBetween(w[i.id].last,t)<=30).length}}).filter(r=>r.n);
+ const mx=Math.max(...byCat.map(r=>r.n));
+ const cpw=its.filter(i=>i.price>0).map(i=>({i,v:i.price/Math.max(1,w[i.id]?.n||0)})).sort((a,b)=>b.v-a.v).slice(0,6);
+ const tile=i=>`<button class="card" data-item="${esc(i.id)}"><div class="ph"><img loading="lazy" src="${esc(imgSrc(i))}" alt=""></div><span class="nm">${esc(i.name)}</span><span class="sub">${w[i.id]?`worn ${w[i.id].n}× · last ${fmt(w[i.id].last)}`:'never logged'}</span></button>`;
+ return`<h2 style="margin-bottom:6px">You’ve worn ${Math.round(recent/its.length*100)}% of your closet in the last 30 days</h2><p class="sub" style="margin:0 0 16px">Based on ${days.length} logged day${days.length===1?'':'s'}.</p>
+ <div class="kpis"><div class="kpi"><b>${its.length}</b>pieces in rotation</div><div class="kpi"><b>${recent}</b>worn in 30 days</div><div class="kpi"><b>${never.length}</b>never logged</div><div class="kpi"><b>${items().filter(i=>i.status==='repair').length}</b>need repair</div></div>
+ <h3 class="sec">Share of each category worn in the last 30 days</h3>${byCat.map(r=>`<div class="row"><span>${esc(r.c)}</span><span class="b" title="${r.worn} of ${r.n}"><i style="width:${r.n/mx*100}%;background:var(--line);position:relative;display:block"><i style="width:${r.worn/r.n*100}%;position:absolute;inset:0 auto 0 0;background:var(--pri)"></i></i></span><span>${r.worn}/${r.n}</span></div>`).join('')}
+ ${top.length?`<h3 class="sec">Most worn</h3><div class="grid">${top.map(tile).join('')}</div>`:''}
+ ${sleeping.length?`<h3 class="sec">Sleeping — not worn in 60+ days</h3><div class="grid">${sleeping.map(tile).join('')}</div>`:''}
+ ${never.length?`<h3 class="sec">Never logged</h3><div class="grid">${never.slice(0,24).map(tile).join('')}</div>`:''}
+ ${cpw.length?`<h3 class="sec">Highest cost per wear</h3>${cpw.map(r=>`<div class="row"><span>${esc(r.i.name)}</span><span class="b"><i style="width:${r.v/cpw[0].v*100}%"></i></span><span>$${r.v.toFixed(0)}</span></div>`).join('')}`:''}`},
+repairs(){const rs=items().filter(i=>i.status==='repair');
+ return`<p class="sub">Flag a piece from its detail page. Notes help you take a batch to the tailor at once.</p>${!rs.length?`<div class="empty"><h2>Nothing needs fixing</h2><p>Open any piece and choose “Needs repair” to add it here.</p></div>`:
+ `<div class="list">${rs.map(i=>`<div class="li"><div class="ph"><img src="${esc(imgSrc(i))}" alt=""></div><div class="grow"><div class="nm">${esc(i.name)}</div><div class="sub">${esc(i.repairNote||'No note')}${i.repairSince?` · flagged ${fmt(i.repairSince)}`:''}</div></div><button data-fixed="${esc(i.id)}">Mark fixed</button><button class="ghost" data-item="${esc(i.id)}">Edit</button></div>`).join('')}</div>`}`},
+trips(){const ts=Object.values(S.trip).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+ if(F.trip&&S.trip[F.trip])return tripView(S.trip[F.trip]);
+ return`<div class="bar"><button class="pri" data-act="newTrip">+ Plan a trip</button></div>${!ts.length?`<div class="empty"><h2>No trips planned</h2><p>Pick dates, choose a look for each day, and get a packing list built from your outfits.</p></div>`:
+ `<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${ts.map(t=>{const ids=tripItems(t);return`<button class="card" data-trip="${esc(t.id)}">${collage(ids.slice(0,6))}<span class="nm">${esc(t.name)}</span><span class="sub">${t.start?fmt(t.start)+' – '+fmt(t.end):''} · ${ids.length} pieces</span></button>`}).join('')}</div>`}`}
+};
+function tripDates(t){const out=[];if(!t.start||!t.end)return out;let d=pd(t.start);const e=pd(t.end);while(d<=e&&out.length<60){out.push(ymd(d));d.setDate(d.getDate()+1)}return out}
+function tripItems(t){const s=new Set();Object.values(t.days||{}).forEach(a=>a.forEach(i=>s.add(i)));(t.extras||[]).forEach(i=>s.add(i));return[...s].filter(i=>S.item[i])}
+function tripView(t){const ds=tripDates(t);const pack=tripItems(t).map(i=>S.item[i]).sort((a,b)=>ORDER.indexOf(a.cat)-ORDER.indexOf(b.cat));const packed=t.packed||[];
+ return`<div class="bar"><button data-act="backTrips">‹ All trips</button><h2 style="flex:1">${esc(t.name)}</h2><button data-act="editTrip">Edit trip</button><button data-act="tripToCal">Copy plans to calendar</button></div>
+ <p class="sub">${fmt(t.start,{weekday:'short',month:'short',day:'numeric'})} – ${fmt(t.end,{weekday:'short',month:'short',day:'numeric'})}${t.notes?' · '+esc(t.notes):''}</p>
+ <div class="two"><div><h3 class="sec">Looks by day</h3><div class="list">${ds.map(d=>`<div class="li"><div style="width:84px;flex:none">${collage(t.days?.[d]||[])}</div><div class="grow"><div class="nm">${fmt(d,{weekday:'long',month:'short',day:'numeric'})}</div><div class="sub">${(t.days?.[d]||[]).length} pieces</div></div><button data-tday="${d}">Choose</button></div>`).join('')}
+ <div class="li"><div class="grow"><div class="nm">Extras</div><div class="sub">Pajamas, swimsuit, layers — anything not tied to a day</div></div><button data-tday="extras">Choose</button></div></div></div>
+ <div><h3 class="sec">Packing list · ${packed.filter(i=>S.item[i]&&pack.includes(S.item[i])).length}/${pack.length} packed</h3>${pack.length?`<div class="list">${pack.map(i=>`<label class="li" style="margin:0;color:var(--ink)"><input type="checkbox" class="check" data-pack="${esc(i.id)}" ${packed.includes(i.id)?'checked':''}><div class="ph" style="width:52px"><img src="${esc(imgSrc(i))}" alt=""></div><div class="grow"><div class="nm">${esc(i.name)}</div><div class="sub">${esc(i.cat)} · ${ds.filter(d=>(t.days?.[d]||[]).includes(i.id)).length} day(s)</div></div></label>`).join('')}</div><button style="margin-top:12px" data-act="copyPack">Copy list as text</button>`:'<p class="sub">Choose looks for your days and the list builds itself.</p>'}</div></div>`}
+
+/* ---------- render ---------- */
+function route(){return(location.hash||'#closet').slice(1).split('-')[0]}
+function render(){const r=views[route()]?route():'closet';document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+r));
+ const n=items().length;$('#tagline').textContent=n?`${n} piece${n===1?'':'s'} · ${Object.keys(S.outfit).length} outfits · ${Object.values(S.day).filter(d=>d.worn).length} days logged`:'Your clothes, cut out and ready to style.';
+ if(!loaded){return}
+ const focus=document.activeElement?.id,pos=document.activeElement?.selectionStart;
+ $('#main').innerHTML=(loadNote?`<div class="note warn">${esc(loadNote)}</div>`:'')+views[r]();
+ if(focus&&$('#'+focus)){const el=$('#'+focus);el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
+window.addEventListener('hashchange',()=>{F.trip=null;render();scrollTo(0,0)});
+
+$('#main').addEventListener('input',e=>{const id=e.target.id;if(id==='fq'){F.q=e.target.value;render()}});
+$('#main').addEventListener('change',e=>{const t=e.target,id=t.id;
+ if(id==='fcat')F.cat=t.value;else if(id==='ftag')F.tag=t.value;else if(id==='fst')F.status=t.value;else if(id==='fsort')F.sort=t.value;else if(id==='otag')F.otag=t.value;
+ else if(t.dataset.pack){const tr=S.trip[F.trip];const p=new Set(tr.packed||[]);t.checked?p.add(t.dataset.pack):p.delete(t.dataset.pack);put({...tr,packed:[...p]});return}else return;render()});
+$('#main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.item)itemD(S.item[d.item]);else if(d.outfit)outfitD(S.outfit[d.outfit]);else if(d.day)dayD(d.day);else if(d.trip){F.trip=d.trip;render();scrollTo(0,0)}
+ else if(d.fixed){const it=S.item[d.fixed];put({...it,status:'ok',repairNote:'',repairSince:null});toast('Marked fixed')}
+ else if(d.mon!==undefined){if(d.mon==='0')F.month=null;else{const[y,m]=(F.month||TODAY().slice(0,7)).split('-').map(Number);F.month=ymd(new Date(y,m-1+Number(d.mon),1)).slice(0,7)}render()}
+ else if(d.tday){const t=S.trip[F.trip];const cur=d.tday==='extras'?(t.extras||[]):(t.days?.[d.tday]||[]);pickD(cur,ids=>{if(d.tday==='extras')put({...t,extras:ids});else put({...t,days:{...(t.days||{}),[d.tday]:ids}})},d.tday==='extras'?'Trip extras':fmt(d.tday,{weekday:'long',month:'short',day:'numeric'}),true)}
+ else if(d.act)acts[d.act]()});
+const acts={add:()=>$('#file').click(),newOutfit:()=>outfitD(null),newTrip:()=>tripD(null),backTrips:()=>{F.trip=null;render()},editTrip:()=>tripD(S.trip[F.trip]),
+ tripToCal:async()=>{const t=S.trip[F.trip];let n=0;for(const d of tripDates(t)){const ids=t.days?.[d];if(ids&&ids.length&&!(S.day[d]&&S.day[d].worn)){await put({kind:'day',id:d,date:d,items:ids,worn:false,note:'Trip: '+t.name});n++}}toast(n?`Added ${n} planned day(s) to your calendar`:'No new days to add')},
+ copyPack:async()=>{const t=S.trip[F.trip];const txt=t.name+' packing list\n'+tripItems(t).map(i=>'☐ '+S.item[i].name+' ('+S.item[i].cat+')').join('\n');try{await navigator.clipboard.writeText(txt);toast('Copied')}catch(e){toast('Copy was blocked by the browser')}}};
+$('#addBtn').onclick=()=>$('#file').click();
+$('#logBtn').onclick=()=>dayD(TODAY());
+
+/* ---------- item picker ---------- */
+function pickD(sel,done,title,allowOutfit){let chosen=new Set(sel),cat='',q='';
+ const d=openD(`<div class="mh"><h3>${esc(title)}</h3><button data-close>Close</button></div><div class="mb">
+ ${allowOutfit&&Object.keys(S.outfit).length?`<label>Start from a saved outfit</label><select id="po"><option value="">—</option>${Object.values(S.outfit).map(o=>`<option value="${esc(o.id)}">${esc(o.name)}</option>`).join('')}</select>`:''}
+ <div class="bar" style="margin-top:12px"><input id="pq" type="search" placeholder="Search"><select id="pc"><option value="">All</option>${CATS.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="grid" id="pg"></div></div>
+ <div class="mf"><span class="sub" id="pn" style="margin-right:auto;align-self:center"></span><button id="pclr">Clear</button><button class="pri" id="pok">Done</button></div>`,'#dlg2');
+ const draw=()=>{const its=items().filter(i=>i.status!=='retired'&&(!cat||i.cat===cat)&&(!q||(i.name+' '+(i.color||'')).toLowerCase().includes(q)));
+  d.querySelector('#pg').innerHTML=its.length?its.map(i=>`<button class="card ${chosen.has(i.id)?'sel':''}" data-p="${esc(i.id)}"><div class="ph"><img loading="lazy" src="${esc(imgSrc(i))}" alt=""></div><span class="nm">${esc(i.name)}</span></button>`).join(''):'<p class="sub">No pieces match.</p>';d.querySelector('#pn').textContent=chosen.size+' selected'};
+ draw();d.querySelector('#pg').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;chosen.has(id)?chosen.delete(id):chosen.add(id);draw()};
+ d.querySelector('#pq').oninput=e=>{q=e.target.value.toLowerCase();draw()};d.querySelector('#pc').onchange=e=>{cat=e.target.value;draw()};
+ const po=d.querySelector('#po');if(po)po.onchange=()=>{const o=S.outfit[po.value];if(o){chosen=new Set(o.items);draw()}};
+ d.querySelector('#pclr').onclick=()=>{chosen.clear();draw()};d.querySelector('#pok').onclick=()=>{d.close();done([...chosen])}}
+
+/* ---------- item dialog ---------- */
+function itemD(it,fresh){const w=wearInfo()[it.id];
+ const d=openD(`<div class="mh"><h3>${fresh?'New piece':esc(it.name)}</h3><button data-close>Close</button></div><div class="mb"><div class="two">
+ <div><div class="ph" style="aspect-ratio:1"><img src="${esc(imgSrc(it))}" alt=""></div>${fresh?'':`<p class="sub">${w?`Worn ${w.n}× · last on ${fmt(w.last,{weekday:'short',month:'short',day:'numeric'})}`:'Not logged yet'}</p><button id="rePhoto">Replace photo</button>`}</div>
+ <div><label for="iN">Name</label><input id="iN" value="${esc(it.name)}" placeholder="e.g. Green plaid skirt">
+ <label for="iC">Category</label><select id="iC">${CATS.map(c=>`<option ${it.cat===c?'selected':''}>${c}</option>`).join('')}</select>
+ <div class="two" style="gap:10px"><div><label for="iCo">Color</label><input id="iCo" value="${esc(it.color)}"></div><div><label for="iB">Brand</label><input id="iB" value="${esc(it.brand)}"></div></div>
+ <label for="iP">Price paid (optional, for cost per wear)</label><input id="iP" type="number" min="0" step="1" inputmode="decimal" value="${esc(it.price||'')}">
+ <label for="iS">Status</label><select id="iS"><option value="ok">In rotation</option><option value="repair" ${it.status==='repair'?'selected':''}>Needs repair</option><option value="retired" ${it.status==='retired'?'selected':''}>Retired / donated</option></select>
+ <div id="rnBox" ${it.status==='repair'?'':'hidden'}><label for="iR">What needs fixing?</label><input id="iR" value="${esc(it.repairNote)}" placeholder="Loose button, hem coming down…"></div></div></div>
+ <label>Themes & occasions</label>${chips('themes',it.themes||[])}<label>Moods</label>${chips('moods',it.moods||[])}<label>Seasons</label>${chips('seasons',it.seasons||[])}
+ <label for="iNo">Notes</label><textarea id="iNo" rows="2">${esc(it.notes)}</textarea></div>
+ <div class="mf">${fresh?'':'<button class="danger" id="iDel" style="margin-right:auto">Delete</button>'}<button data-close>${fresh?'Discard':'Cancel'}</button><button class="pri" id="iOk">Save</button></div>`);
+ wireChips(d);d.querySelector('#iS').onchange=e=>d.querySelector('#rnBox').hidden=e.target.value!=='repair';
+ const rp=d.querySelector('#rePhoto');if(rp)rp.onclick=()=>{replaceFor=it;d.close();$('#file').click()};
+ const dl=d.querySelector('#iDel');if(dl)dl.onclick=()=>confirmD(`Delete “${it.name}”? It will disappear from outfits too.`,()=>{d.close();del(it);delImage(it.img)});
+ d.querySelector('#iOk').onclick=()=>{const st=d.querySelector('#iS').value;const o={...it,name:d.querySelector('#iN').value.trim()||it.cat||'Untitled',cat:d.querySelector('#iC').value,color:d.querySelector('#iCo').value.trim(),brand:d.querySelector('#iB').value.trim(),
+  price:Number(d.querySelector('#iP').value)||0,status:st,repairNote:st==='repair'?d.querySelector('#iR').value.trim():'',repairSince:st==='repair'?(it.repairSince||TODAY()):null,
+  themes:readChips(d,'themes'),moods:readChips(d,'moods'),seasons:readChips(d,'seasons'),notes:d.querySelector('#iNo').value};
+  d.close();put(o);toast('Saved');nextInQueue()};
+ if(fresh)d.addEventListener('close',function h(){d.removeEventListener('close',h);if(!S.item[it.id])nextInQueue()},{once:true})}
+
+/* ---------- outfit dialog ---------- */
+function outfitD(o){o=o||{kind:'outfit',id:uid(),name:'',items:[],themes:[],moods:[],created:Date.now()};let sel=[...o.items];
+ const d=openD(`<div class="mh"><h3>${o.name?esc(o.name):'New outfit'}</h3><button data-close>Close</button></div><div class="mb"><div class="two">
+ <div id="oc">${collage(sel)}</div><div><button class="pri" id="oPick" style="width:100%">Choose pieces</button><label for="oN">Name</label><input id="oN" value="${esc(o.name)}" placeholder="e.g. Moody library day">
+ <label for="oNo">Notes</label><textarea id="oNo" rows="2">${esc(o.notes)}</textarea></div></div>
+ <label>Themes & occasions</label>${chips('themes',o.themes||[])}<label>Moods</label>${chips('moods',o.moods||[])}</div>
+ <div class="mf">${S.outfit[o.id]?'<button class="danger" id="oDel" style="margin-right:auto">Delete</button><button id="oWear">Wear today</button><button id="oPlan">Plan for a day</button>':''}<button class="pri" id="oOk">Save outfit</button></div>`);
+ wireChips(d);const val=()=>({...o,items:sel,name:d.querySelector('#oN').value.trim()||'Untitled look',notes:d.querySelector('#oNo').value,themes:readChips(d,'themes'),moods:readChips(d,'moods')});
+ d.querySelector('#oPick').onclick=()=>pickD(sel,ids=>{sel=ids;d.querySelector('#oc').innerHTML=collage(sel)},'Pieces in this outfit');
+ d.querySelector('#oOk').onclick=()=>{if(!sel.length)return toast('Choose at least one piece');d.close();put(val());toast('Outfit saved')};
+ const dl=d.querySelector('#oDel');if(dl){dl.onclick=()=>confirmD('Delete this outfit? Your clothes stay in the closet.',()=>{d.close();del(o)});
+  d.querySelector('#oWear').onclick=()=>{const v=val();put(v);put({kind:'day',id:TODAY(),date:TODAY(),items:sel,outfit:o.id,worn:true,note:S.day[TODAY()]?.note||''});d.close();toast('Logged for today')};
+  d.querySelector('#oPlan').onclick=()=>{put(val());d.close();const dd=openD(`<div class="mb"><label for="pdD">Which day?</label><input type="date" id="pdD" value="${TODAY()}"></div><div class="mf"><button data-close>Cancel</button><button class="pri" id="pdOk">Plan it</button></div>`,'#dlg2');
+   dd.querySelector('#pdOk').onclick=()=>{const v=dd.querySelector('#pdD').value;if(!v)return;dd.close();put({kind:'day',id:v,date:v,items:sel,outfit:o.id,worn:v<=TODAY(),note:S.day[v]?.note||''});toast('Added to '+fmt(v))}}}}
+
+/* ---------- day dialog ---------- */
+function dayD(date){const rec=S.day[date]||{kind:'day',id:date,date,items:[],worn:date<=TODAY(),note:''};let sel=[...(rec.items||[])];
+ const d=openD(`<div class="mh"><h3>${fmt(date,{weekday:'long',month:'long',day:'numeric'})}</h3><button data-close>Close</button></div><div class="mb"><div class="two">
+ <div id="dc">${collage(sel)}</div><div><button class="pri" id="dPick" style="width:100%">${sel.length?'Change pieces':'Choose what you wore'}</button>
+ <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:16px;margin-top:16px"><input type="checkbox" class="check" id="dW" ${rec.worn?'checked':''}> I wore this (counts toward wear stats)</label>
+ <label for="dN">Note</label><textarea id="dN" rows="3" placeholder="Weather, where you went, how it felt…">${esc(rec.note)}</textarea>
+ ${sel.length?'<button id="dSave" style="margin-top:10px;width:100%">Save as a new outfit</button>':''}</div></div></div>
+ <div class="mf">${S.day[date]?'<button class="danger" id="dDel" style="margin-right:auto">Clear day</button>':''}<button data-close>Cancel</button><button class="pri" id="dOk">Save</button></div>`);
+ d.querySelector('#dPick').onclick=()=>pickD(sel,ids=>{sel=ids;d.querySelector('#dc').innerHTML=collage(sel)},'What did you wear?',true);
+ const sv=d.querySelector('#dSave');if(sv)sv.onclick=()=>{d.close();outfitD({kind:'outfit',id:uid(),name:'',items:sel,themes:[],moods:[],created:Date.now()})};
+ const dl=d.querySelector('#dDel');if(dl)dl.onclick=()=>{d.close();del(S.day[date])};
+ d.querySelector('#dOk').onclick=()=>{d.close();if(!sel.length&&!d.querySelector('#dN').value){if(S.day[date])del(S.day[date]);return}put({...rec,items:sel,worn:d.querySelector('#dW').checked,note:d.querySelector('#dN').value});toast('Saved')}}
+
+/* ---------- trip dialog ---------- */
+function tripD(t){const nw=!t;t=t||{kind:'trip',id:uid(),name:'',start:TODAY(),end:TODAY(),notes:'',days:{},extras:[],packed:[]};
+ const d=openD(`<div class="mh"><h3>${nw?'New trip':'Edit trip'}</h3><button data-close>Close</button></div><div class="mb"><label for="tN">Trip name</label><input id="tN" value="${esc(t.name)}" placeholder="e.g. Thanksgiving in West Virginia">
+ <div class="two" style="gap:10px"><div><label for="tS">Leave</label><input type="date" id="tS" value="${esc(t.start)}"></div><div><label for="tE">Return</label><input type="date" id="tE" value="${esc(t.end)}"></div></div>
+ <label for="tNo">Notes (weather, plans)</label><input id="tNo" value="${esc(t.notes)}"></div>
+ <div class="mf">${nw?'':'<button class="danger" id="tDel" style="margin-right:auto">Delete trip</button>'}<button data-close>Cancel</button><button class="pri" id="tOk">Save</button></div>`);
+ const dl=d.querySelector('#tDel');if(dl)dl.onclick=()=>confirmD('Delete this trip plan?',()=>{d.close();F.trip=null;del(t)});
+ d.querySelector('#tOk').onclick=()=>{const s=d.querySelector('#tS').value,e=d.querySelector('#tE').value;if(!s||!e||e<s)return toast('Check the dates');if(daysBetween(s,e)>59)return toast('Trips can be up to 60 days');
+  d.close();put({...t,name:d.querySelector('#tN').value.trim()||'Trip',start:s,end:e,notes:d.querySelector('#tNo').value});F.trip=t.id;location.hash='#trips';render()}}
+
+/* ---------- photo pipeline ---------- */
+let queue=[],replaceFor=null;
+$('#file').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length)return;if(replaceFor){queue=[fs[0]]}else queue=fs;nextInQueue()};
+function nextInQueue(){const f=queue.shift();if(!f){replaceFor=null;return}editPhoto(f,queue.length)}
+let aiLib=null;
+function loadAI(){if(aiLib)return aiLib;
+aiLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='bgr.js';s.onload=()=>window.BGR?res(window.BGR):rej(new Error('AI tool missing'));s.onerror=()=>rej(new Error('Could not load the AI tool'));document.head.appendChild(s)});aiLib.catch(()=>aiLib=null);return aiLib}
+async function fileToCanvas(f,max=1100){let bmp;try{bmp=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(f)})}
+ const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c}
+const toBlob=(c,t='image/png',q)=>new Promise(r=>c.toBlob(r,t,q));
+async function editPhoto(f,left){let orig;try{orig=await fileToCanvas(f)}catch(e){toast('Couldn’t read that image');return nextInQueue()}
+ const d=openD(`<div class="mh"><h3>Cut out the background${left?` <span class="sub">(${left} more after this)</span>`:''}</h3><button data-close>Skip</button></div><div class="mb"><div class="two">
+ <div><div class="ed"><canvas id="cv"></canvas></div><p class="sub" id="eHint">Drag on the photo to erase leftovers, or switch to Restore to paint back anything cut off.</p></div>
+ <div><button class="gold" id="eAI" style="width:100%">Remove background (AI)</button><div id="eProg" hidden><div class="prog"><i></i></div><p class="sub" id="eMsg"></p></div>
+ <button id="eSimple" style="width:100%;margin-top:10px">Quick remove (plain backdrop)</button><label for="eTol">Quick-remove strength</label><input type="range" id="eTol" min="8" max="90" value="34" style="padding:0">
+ <label>Touch-up brush</label><div class="chips"><button class="chip on" data-m="erase">Erase</button><button class="chip" data-m="restore">Restore</button></div>
+ <label for="eSz">Brush size</label><input type="range" id="eSz" min="4" max="80" value="24" style="padding:0">
+ <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button id="eUndo">Undo</button><button id="eReset">Original photo</button></div></div></div></div>
+ <div class="mf"><button class="pri" id="eOk">${replaceFor?'Use this photo':'Next: details'}</button></div>`);
+ const cv=d.querySelector('#cv');cv.width=orig.width;cv.height=orig.height;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(orig,0,0);
+ const hist=[];const snap=()=>{hist.push(cx.getImageData(0,0,cv.width,cv.height));if(hist.length>15)hist.shift()};
+ let mode='erase',painting=false,last=null;
+ d.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;d.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b))});
+ const pt=e=>{const r=cv.getBoundingClientRect();const s=Math.min(r.width/cv.width,r.height/cv.height);const ox=(r.width-cv.width*s)/2,oy=(r.height-cv.height*s)/2;return{x:(e.clientX-r.left-ox)/s,y:(e.clientY-r.top-oy)/s,s}};
+ const dab=p=>{const rad=Number(d.querySelector('#eSz').value)/p.s/2;cx.save();
+  if(mode==='erase'){cx.globalCompositeOperation='destination-out';cx.lineWidth=rad*2;cx.lineCap='round';if(last){cx.beginPath();cx.moveTo(last.x,last.y);cx.lineTo(p.x,p.y);cx.stroke()}cx.beginPath();cx.arc(p.x,p.y,rad,0,7);cx.fill()}
+  else{cx.beginPath();cx.arc(p.x,p.y,rad,0,7);cx.clip();cx.drawImage(orig,0,0)}
+  cx.restore();last=p};
+ cv.addEventListener('pointerdown',e=>{painting=true;last=null;snap();cv.setPointerCapture(e.pointerId);dab(pt(e))});
+ cv.addEventListener('pointermove',e=>{if(!painting)return;const p=pt(e);if(mode==='restore'&&last){const a=last,n=Math.max(1,Math.ceil(Math.hypot(p.x-a.x,p.y-a.y)/3));for(let i=1;i<=n;i++)dab({x:a.x+(p.x-a.x)*i/n,y:a.y+(p.y-a.y)*i/n,s:p.s})}else dab(p)});
+ cv.addEventListener('pointerup',()=>{painting=false;last=null});cv.addEventListener('pointercancel',()=>{painting=false;last=null});
+ d.querySelector('#eUndo').onclick=()=>{const h=hist.pop();if(h)cx.putImageData(h,0,0)};
+ d.querySelector('#eReset').onclick=()=>{snap();cx.globalCompositeOperation='copy';cx.drawImage(orig,0,0);cx.globalCompositeOperation='source-over'};
+ d.querySelector('#eSimple').onclick=()=>{snap();quickRemove(orig,cx,Number(d.querySelector('#eTol').value))};
+ const prog=d.querySelector('#eProg'),bar=prog.querySelector('i'),msg=d.querySelector('#eMsg');
+ d.querySelector('#eAI').onclick=async()=>{const btn=d.querySelector('#eAI');btn.disabled=true;prog.hidden=false;msg.textContent='Loading the cut-out tool…';bar.style.width='3%';
+  try{const lib=await loadAI();const blob=await toBlob(orig);const seen={};
+   const out=await lib.removeBackground(blob,{publicPath:new URL('bg/',location.href).href,model:'small',proxyToWorker:false,
+    progress:(k,c,t)=>{if(k.startsWith('fetch')){seen[k]=[c,t];let a=0,b=0;for(const v of Object.values(seen)){a+=v[0];b+=v[1]}bar.style.width=Math.round(a/b*90)+'%';msg.textContent=`First-time download: ${(a/1048576).toFixed(0)} of ${(b/1048576).toFixed(0)} MB (cached after this)`}else{bar.style.width='95%';msg.textContent='Cutting out your piece…'}}});
+   const bmp=await createImageBitmap(out);snap();cx.globalCompositeOperation='copy';cx.drawImage(bmp,0,0,cv.width,cv.height);cx.globalCompositeOperation='source-over';bar.style.width='100%';msg.textContent='Done. Touch up any edges with the brush.'}
+  catch(e){console.error(e);msg.textContent='The AI cut-out couldn’t run in this browser ('+(e.message||'error')+'). Try Quick remove, which works best on a plain floor, bed or wall.'}
+  btn.disabled=false};
+ d.querySelector('#eOk').onclick=async()=>{const btn=d.querySelector('#eOk');btn.disabled=true;btn.textContent='Saving photo…';
+  try{const img=await saveImage(cv);if(replaceFor){const it=replaceFor;replaceFor=null;d.close();const old=it.img;await put({...it,img});delImage(old);toast('Photo replaced');return}
+   d.close();itemD({kind:'item',id:uid(),name:'',cat:'Tops',img,themes:[],moods:[],seasons:[],status:'ok',created:Date.now()},true)}
+  catch(e){btn.disabled=false;btn.textContent='Try saving again';toast('Couldn’t save the photo: '+(e.message||e.code||'error'))}};
+ d.querySelector('[data-close]').onclick=()=>{d.close();nextInQueue()}}
+function quickRemove(orig,cx,tol){const W=orig.width,H=orig.height;const src=orig.getContext('2d').getImageData(0,0,W,H).data;const cur=cx.getImageData(0,0,W,H);const out=cur.data;
+ const seen=new Uint8Array(W*H);const edge=[];for(let x=0;x<W;x++){edge.push(x,(H-1)*W+x)}for(let y=1;y<H-1;y++){edge.push(y*W,y*W+W-1)}
+ let r=0,g=0,b=0;for(const p of edge){r+=src[p*4];g+=src[p*4+1];b+=src[p*4+2]}r/=edge.length;g/=edge.length;b/=edge.length;
+ const dist=(p,R,G,B)=>{const dr=src[p*4]-R,dg=src[p*4+1]-G,db=src[p*4+2]-B;return Math.sqrt((dr*dr+dg*dg+db*db)/3)};
+ const ok=(q,f)=>{const da=dist(q,r,g,b);return da<tol||(da<tol*1.8&&dist(q,src[f*4],src[f*4+1],src[f*4+2])<tol/4)};
+ const st=[];for(const p of edge)if(!seen[p]&&dist(p,r,g,b)<tol*1.5){seen[p]=1;st.push(p)}
+ while(st.length){const p=st.pop();out[p*4+3]=0;const x=p%W;
+  const nb=[x>0?p-1:-1,x<W-1?p+1:-1,p>=W?p-W:-1,p<W*H-W?p+W:-1];for(const q of nb)if(q>=0&&!seen[q]&&ok(q,p)){seen[q]=1;st.push(q)}}
+ for(let p=W;p<W*H-W;p++){if(seen[p])continue;const k=seen[p-1]+seen[p+1]+seen[p-W]+seen[p+W];if(k)out[p*4+3]=Math.min(out[p*4+3],255-k*50)}
+ cx.putImageData(cur,0,0)}
+async function saveImage(cv){const W=cv.width,H=cv.height,data=cv.getContext('2d').getImageData(0,0,W,H).data;let x0=W,y0=H,x1=-1,y1=-1;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(data[(y*W+x)*4+3]>12){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+ if(x1<0)throw new Error('the image is empty');const pad=10;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(W-1,x1+pad);y1=Math.min(H-1,y1+pad);
+ const w=x1-x0+1,h=y1-y0+1;const max=900;const sc=Math.min(1,max/Math.max(w,h));const c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+ c.getContext('2d').drawImage(cv,x0,y0,w,h,0,0,c.width,c.height);
+ let blob=await toBlob(c,'image/webp',.88);if(!blob||blob.type!=='image/webp')blob=await toBlob(c,'image/png');
+ return await putImage(blob)}
+
+/* ---------- color theme ---------- */
+const BASES=[['Plum','#4a2457'],['Navy','#1f3f6e'],['Forest','#2e5e3e'],['Teal','#0f6b6b'],['Rust','#9a4024'],['Rose','#a8325e'],['Mustard','#a87a12'],['Charcoal','#3d3d3d']];
+let curStyle={base:'#4a2457'};
+try{const ls=JSON.parse(localStorage.getItem('closet-color')||'null');if(ls&&ls.base)curStyle=ls}catch(e){}
+const lum=h=>{const n=parseInt(h.slice(1),16);const c=[n>>16,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function applyStyle(st){const base=/^#[0-9a-f]{6}$/i.test(st.base||'')?st.base:'#4a2457';curStyle={base};const sty=document.documentElement.style;
+ sty.setProperty('--base',base);const ink=lum(base)>.4?'#141414':'#fff';sty.setProperty('--hdrInk',ink);sty.setProperty('--priInk',ink);
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=base;
+ try{localStorage.setItem('closet-color',JSON.stringify(curStyle))}catch(e){}}
+function styleD(){const before=curStyle.base;
+ const d=openD(`<div class="mh"><h3>Settings</h3><button data-close>Close</button></div><div class="mb">
+ <h3 style="margin-bottom:6px">Color</h3><p class="sub" style="margin-top:0">The whole app is tinted from one color. It follows your device’s light or dark mode.</p>
+ <div class="bases">${BASES.map(([n,c])=>`<button data-base="${c}" style="background:${c}" aria-label="${n}" title="${n}"></button>`).join('')}
+ <label style="margin:0;display:flex;align-items:center;gap:8px">Custom <input type="color" id="baseIn" value="${esc(curStyle.base)}" style="width:56px;padding:4px"></label></div>
+ <div class="pv"><div class="h">Closet Planner</div><div class="b"><button class="pri">Save outfit</button><button class="gold">+ Add clothes</button><span class="chip on" style="display:inline-flex;align-items:center;border-radius:99px;padding:0 12px">Cozy</span></div></div>
+ <h3 style="margin:22px 0 6px">Backup</h3><p class="sub" style="margin-top:0">Your closet is stored only on this device. Save a backup now and then (and before switching phones), then restore it on any device.</p>
+ <div style="display:flex;gap:10px;flex-wrap:wrap"><button id="bkOut">Save backup file</button><button id="bkIn">Restore from backup</button><input type="file" id="bkFile" accept="application/json,.json" hidden></div></div>
+ <div class="mf"><button id="stCancel">Cancel</button><button class="pri" id="stOk">Save</button></div>`);
+ const mark=()=>d.querySelectorAll('[data-base]').forEach(b=>b.classList.toggle('on',b.dataset.base.toLowerCase()===curStyle.base.toLowerCase()));mark();
+ d.querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>{applyStyle({base:b.dataset.base});d.querySelector('#baseIn').value=b.dataset.base;mark()});
+ d.querySelector('#baseIn').oninput=e=>{applyStyle({base:e.target.value});mark()};
+ const cancel=()=>{applyStyle({base:before});d.close()};d.querySelector('#stCancel').onclick=cancel;d.querySelector('[data-close]').onclick=cancel;
+ d.querySelector('#stOk').onclick=()=>{d.close();put({kind:'settings',id:'settings',base:curStyle.base});toast('Saved')};
+ d.querySelector('#bkOut').onclick=()=>exportBackup().catch(e=>toast('Backup failed: '+(e.message||e)));d.querySelector('#bkIn').onclick=()=>d.querySelector('#bkFile').click();d.querySelector('#bkFile').onchange=e=>{const f=e.target.files[0];if(f){d.close();importBackup(f)}}}
+$('#styleBtn').onclick=styleD;
+applyStyle(curStyle);
+render();boot();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
